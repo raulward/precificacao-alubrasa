@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Precificação Alubrasa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #090d12;
+      --bg-secondary: #111827;
+      --bg-card: #172132;
+      --bg-input: #212d40;
+      --accent: #2fb879;
+      --accent-hover: #37cf89;
+      --accent-soft: rgba(47, 184, 121, 0.18);
+      --border-color: #344764;
+      --border-focus: #37cf89;
+      --text-primary: #f5f7fa;
+      --text-secondary: #bec9da;
+      --text-muted: #7f92ad;
+      --success: #3cc985;
+      --danger: #f08c8c;
+      --warning: #d7ad5c;
+    }
+
+    body {
+      font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .bg-primary {
+      background-color: var(--bg-primary);
+    }
+
+    .bg-secondary {
+      background-color: var(--bg-secondary);
+    }
+
+    .bg-card {
+      background-color: var(--bg-card);
+    }
+
+    .border-theme {
+      border-color: var(--border-color);
+    }
+
+    .text-main {
+      color: var(--text-primary);
+    }
+
+    .text-sub {
+      color: var(--text-secondary);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    .text-success {
+      color: var(--success);
+    }
+
+    .text-danger {
+      color: var(--danger);
+    }
+
+    .text-warning {
+      color: var(--warning);
+    }
+
+    .radius-8 {
+      border-radius: 8px;
+    }
+
+    .card-padding {
+      padding: 24px;
+    }
+
+    .panel-shadow {
+      box-shadow: 0 24px 60px rgba(3, 7, 16, 0.48);
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      background: rgba(13, 19, 29, 0.45);
+      padding: 0.6rem 1.2rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+    }
+
+    .tab-active {
+      color: var(--text-primary);
+      border-color: rgba(55, 207, 137, 0.5);
+      background: var(--accent-soft);
+    }
+
+    .tab-inactive {
+      color: var(--text-muted);
+      border-color: var(--border-color);
+      background: rgba(13, 19, 29, 0.45);
+    }
+
+    .tab-inactive:hover {
+      color: var(--text-secondary);
+      border-color: rgba(127, 146, 173, 0.5);
+    }
+
+    .field-input {
+      width: 100%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 0.65rem 0.75rem;
+      outline: none;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    select.field-input {
+      -webkit-text-fill-color: #ffffff;
+      color: #ffffff;
+    }
+
+    select.field-input option {
+      color: #ffffff;
+      background: var(--bg-input);
+    }
+
+    .field-input:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(47, 184, 121, 0.18);
+    }
+
+    .field-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+      color: var(--text-primary);
+      border-radius: 8px;
+      box-shadow: 0 10px 24px rgba(47, 184, 121, 0.25);
+      transition: transform 150ms ease, filter 150ms ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .summary-card {
+      border: 1px solid rgba(47, 184, 121, 0.38);
+      background: linear-gradient(125deg, rgba(47, 184, 121, 0.12), rgba(23, 33, 50, 0.95));
+    }
+
+    .warning-badge {
+      border: 1px solid rgba(215, 173, 92, 0.34);
+      background: rgba(215, 173, 92, 0.12);
+      color: var(--warning);
+    }
+
+    .table-head {
+      background: rgba(20, 29, 44, 0.9);
+    }
+
+    .table-row {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .section-default td {
+      background: rgba(23, 33, 50, 0.88);
+      color: var(--text-secondary);
+    }
+
+    .section-warning td {
+      background: rgba(215, 173, 92, 0.14);
+      color: var(--warning);
+    }
+
+    .money-neutral {
+      color: var(--text-primary);
+    }
+
+    .money-positive {
+      color: var(--success);
+    }
+
+    .money-negative {
+      color: var(--danger);
+    }
+
+    .money-warning {
+      color: var(--warning);
+    }
+
+    .title-accent {
+      color: var(--accent);
+    }
+
+    .toggle-st {
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,_rgba(215,173,92,0.12),transparent_42%),radial-gradient(circle_at_bottom_right,_rgba(47,184,121,0.10),transparent_38%)]"></div>
+
+  <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+    <header class="mb-8">
+      <p class="title-accent text-xs font-semibold uppercase tracking-[0.35em]">ALUBRASA</p>
+      <h1 class="text-main mt-2 text-3xl font-semibold sm:text-5xl">Sistema de Precificação</h1>
+      <p class="mt-3 max-w-3xl text-sm text-sub sm:text-base">
+        Cálculo por dentro para distribuidora de alumínios e acessórios de esquadrias no regime Lucro Real.
+      </p>
+    </header>
+
+    <section class="bg-secondary panel-shadow radius-8 card-padding border border-theme backdrop-blur">
+      <div class="mb-6 flex flex-wrap gap-3 border-b border-theme pb-5">
+        <button id="tab-simple-btn" class="tab-btn tab-active" data-tab="simple">
+          Precificação Simples
+        </button>
+        <button id="tab-memory-btn" class="tab-btn tab-inactive disabled:cursor-not-allowed disabled:opacity-50" data-tab="memory" disabled>
+          Memória de Cálculo
+        </button>
+      </div>
+
+      <div id="tab-simple" class="tab-content opacity-100 transition-opacity duration-300">
+        <form id="pricing-form" class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <label class="block">
+            <span class="mb-1 block text-sm text-muted">Custo com impostos (R$)</span>
+            <input name="custo_bruto" type="number" min="0" step="0.01" value="0.00" required class="field-input" />
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block text-sm text-muted">NCM do produto</span>
+            <select name="ncm" class="field-input">
+              {% for item in ncm_catalogo %}
+              <option value="{{ item.ncm }}" {% if item.ncm == "76042100" %}selected{% endif %}>{{ item.ncm }} — {{ item.desc }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block text-sm text-muted">UF de origem</span>
+            <select name="uf_origem" class="field-input">
+              {% for uf in uf_lista %}
+              <option value="{{ uf }}" {% if uf == "SP" %}selected{% endif %}>{{ uf }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block text-sm text-muted">UF de destino</span>
+            <select name="uf_destino" class="field-input">
+              {% for uf in uf_lista %}
+              <option value="{{ uf }}" {% if uf == "SP" %}selected{% endif %}>{{ uf }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block text-sm text-muted">Margem de Custo Fixo (%)</span>
+            <input name="margem_custo_fixo" type="number" min="0" max="99" step="0.01" value="20" required class="field-input" />
+          </label>
+
+          <label class="block">
+            <span class="mb-1 block text-sm text-muted">Margem de Lucro Bruto (%)</span>
+            <input name="margem_lucro" type="number" min="0" max="99" step="0.01" value="20" required class="field-input" />
+          </label>
+
+          <div class="lg:col-span-3">
+            <label class="bg-card radius-8 inline-flex items-center gap-3 border border-theme px-4 py-3">
+              <span class="text-sm text-sub">Substituição Tributária?</span>
+              <input name="tem_st" type="checkbox" class="toggle-st h-5 w-5 cursor-pointer rounded border-theme bg-primary" />
+              <span id="st-label" class="text-sm font-semibold text-sub">Não</span>
+            </label>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-3">
+            <button type="submit" class="btn-primary inline-flex items-center px-6 py-3 text-base font-semibold">
+              Calcular
+            </button>
+          </div>
+        </form>
+
+        <section class="summary-card radius-8 card-padding mt-6">
+          <p class="text-sm text-sub">Preço de Venda Sugerido</p>
+          <p id="pv-resultado" class="mt-2 text-3xl font-bold text-main sm:text-4xl">R$ 0,00</p>
+          <div id="warning-badges" class="mt-4 hidden flex flex-wrap gap-2"></div>
+        </section>
+
+        <div id="error-box" class="mt-4 hidden radius-8 border p-4 text-sm text-danger" style="border-color: rgba(240, 140, 140, 0.4); background: rgba(240, 140, 140, 0.1);"></div>
+      </div>
+
+      <div id="tab-memory" class="tab-content hidden opacity-0 transition-opacity duration-300">
+        <div class="radius-8 overflow-x-auto border border-theme bg-card">
+          <table class="min-w-full text-sm">
+            <thead class="table-head">
+              <tr>
+                <th class="px-4 py-3 text-left font-semibold text-sub">Descrição</th>
+                <th class="px-4 py-3 text-left font-semibold text-sub">Alíquota</th>
+                <th class="px-4 py-3 text-right font-semibold text-sub">Valor (R$)</th>
+              </tr>
+            </thead>
+            <tbody id="memory-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("pricing-form");
+    const pvResultado = document.getElementById("pv-resultado");
+    const errorBox = document.getElementById("error-box");
+    const memoryBody = document.getElementById("memory-body");
+    const tabSimpleBtn = document.getElementById("tab-simple-btn");
+    const tabMemoryBtn = document.getElementById("tab-memory-btn");
+    const tabSimple = document.getElementById("tab-simple");
+    const tabMemory = document.getElementById("tab-memory");
+    const stInput = form.elements.tem_st;
+    const stLabel = document.getElementById("st-label");
+    const warningBadges = document.getElementById("warning-badges");
+
+    const currencyFormatter = new Intl.NumberFormat("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+
+    const percentFormatter = new Intl.NumberFormat("pt-BR", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+    stInput.addEventListener("change", () => {
+      stLabel.textContent = stInput.checked ? "Sim" : "Não";
+    });
+
+    function formatMoney(value) {
+      return currencyFormatter.format(Number(value || 0));
+    }
+
+    function formatPercent(value) {
+      return `${percentFormatter.format(Number(value || 0))}%`;
+    }
+
+    function sectionHeader(title, tone = "default") {
+      const rowClass = tone === "warning" ? "section-warning" : "section-default";
+      return `<tr class="${rowClass}"><td colspan="3" class="px-4 py-3 text-xs font-semibold uppercase tracking-widest">${title}</td></tr>`;
+    }
+
+    function valueToneClass(tone) {
+      if (tone === "debit") return "money-negative";
+      if (tone === "credit") return "money-positive";
+      if (tone === "warning") return "money-warning";
+      return "money-neutral";
+    }
+
+    function row(description, aliquota, value, tone = "neutral") {
+      const valueClass = valueToneClass(tone);
+      const descriptionClass = tone === "warning" ? "text-warning" : "text-main";
+      const aliquotaClass = tone === "warning" ? "text-warning" : "text-sub";
+
+      return `<tr class="table-row">
+        <td class="px-4 py-3 ${descriptionClass}">${description}</td>
+        <td class="px-4 py-3 ${aliquotaClass}">${aliquota}</td>
+        <td class="px-4 py-3 text-right font-medium ${valueClass}">${formatMoney(value)}</td>
+      </tr>`;
+    }
+
+    function switchTab(tab) {
+      const showSimple = tab === "simple";
+      tabSimple.classList.toggle("hidden", !showSimple);
+      tabMemory.classList.toggle("hidden", showSimple);
+
+      requestAnimationFrame(() => {
+        tabSimple.classList.toggle("opacity-0", !showSimple);
+        tabSimple.classList.toggle("opacity-100", showSimple);
+        tabMemory.classList.toggle("opacity-0", showSimple);
+        tabMemory.classList.toggle("opacity-100", !showSimple);
+      });
+
+      tabSimpleBtn.className = showSimple ? "tab-btn tab-active" : "tab-btn tab-inactive";
+      tabMemoryBtn.className = !showSimple
+        ? "tab-btn tab-active"
+        : "tab-btn tab-inactive disabled:cursor-not-allowed disabled:opacity-50";
+    }
+
+    function renderWarningBadges(data) {
+      const badges = [];
+      if (data.tem_st) {
+        badges.push('<span class="warning-badge radius-8 px-3 py-1 text-xs font-semibold uppercase tracking-wide">ST ativa</span>');
+      }
+      if (data.tem_difal) {
+        badges.push('<span class="warning-badge radius-8 px-3 py-1 text-xs font-semibold uppercase tracking-wide">DIFAL ativo</span>');
+      }
+
+      if (badges.length === 0) {
+        warningBadges.classList.add("hidden");
+        warningBadges.innerHTML = "";
+      } else {
+        warningBadges.classList.remove("hidden");
+        warningBadges.innerHTML = badges.join("");
+      }
+    }
+
+    function renderMemory(data) {
+      let html = "";
+      html += sectionHeader("Memória de Cálculo");
+      html += row("Custo com Impostos", "-", data.custo_bruto, "neutral");
+      html += row("(-) ICMS Entrada", formatPercent(data.aliq_icms_entrada), -Math.abs(data.icms_entrada), "debit");
+      html += row("(-) PIS Entrada", formatPercent(data.aliq_pis_saida), -Math.abs(data.pis_entrada), "debit");
+      html += row("(-) COFINS Entrada", formatPercent(data.aliq_cofins_saida), -Math.abs(data.cofins_entrada), "debit");
+      html += row("(=) Custo Líquido", "-", data.custo_liquido, "neutral");
+      html += row("(+) Margem Custo Fixo", formatPercent(form.elements.margem_custo_fixo.value), data.valor_custo_fixo, "neutral");
+      html += row("(=) Custo Total", "-", data.custo_total, "neutral");
+
+      html += sectionHeader("Preço de Venda");
+      html += row("Preço de Venda", "-", data.pv, "neutral");
+
+      html += sectionHeader("Apuração");
+      html += row("(-) ICMS Saída", formatPercent(data.aliq_icms_saida), -Math.abs(data.icms_saida_valor), "debit");
+      html += row("(+) Crédito ICMS Entrada", "-", data.icms_entrada, "credit");
+      html += row("(=) ICMS a Recolher", "-", data.icms_recolher, "debit");
+      html += row("(-) PIS Saída", formatPercent(data.aliq_pis_saida), -Math.abs(data.pis_saida_valor), "debit");
+      html += row("(-) COFINS Saída", formatPercent(data.aliq_cofins_saida), -Math.abs(data.cofins_saida_valor), "debit");
+      html += row("(=) PIS a Recolher", "-", data.pis_recolher, "debit");
+      html += row("(=) COFINS a Recolher", "-", data.cofins_recolher, "debit");
+      html += row("(=) Lucro Bruto", formatPercent(data.lucro_percentual), data.lucro_bruto, "neutral");
+      html += row("(-) IRPJ", "15,00%", -Math.abs(data.irpj), "debit");
+      html += row("(-) CSLL", "9,00%", -Math.abs(data.csll), "debit");
+      html += row("(=) Lucro Líquido", "-", data.lucro_liquido, "neutral");
+      html += row("IPI (referência do NCM)", formatPercent(data.aliq_ipi_referencia), 0, "neutral");
+
+      if (data.tem_st) {
+        html += sectionHeader("ICMS-ST", "warning");
+        html += row("Base de Cálculo ST", formatPercent(data.mva), data.bc_st, "warning");
+        html += row("ICMS ST Total", formatPercent(data.aliq_icms_interna_destino), data.icms_st_total, "warning");
+        html += row("ICMS-ST a Recolher", "-", data.icms_st_recolher, "warning");
+      }
+
+      if (data.tem_difal) {
+        html += sectionHeader("DIFAL", "warning");
+        html += row("DIFAL Total", `Interna ${formatPercent(data.aliq_icms_interna_destino)} - Inter ${formatPercent(data.aliq_icms_interestadual)}`, data.difal, "warning");
+        html += row("DIFAL Remetente (50%)", "50,00%", data.difal_remetente, "warning");
+        html += row("DIFAL Destinatário (50%)", "50,00%", data.difal_destinatario, "warning");
+      }
+
+      memoryBody.innerHTML = html;
+    }
+
+    tabSimpleBtn.addEventListener("click", () => switchTab("simple"));
+    tabMemoryBtn.addEventListener("click", () => switchTab("memory"));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.classList.add("hidden");
+      errorBox.textContent = "";
+
+      const payload = {
+        custo_bruto: Number(form.elements.custo_bruto.value),
+        ncm: form.elements.ncm.value,
+        uf_origem: form.elements.uf_origem.value,
+        uf_destino: form.elements.uf_destino.value,
+        margem_custo_fixo: Number(form.elements.margem_custo_fixo.value),
+        margem_lucro: Number(form.elements.margem_lucro.value),
+        tem_st: form.elements.tem_st.checked,
+      };
+
+      try {
+        const response = await fetch("/calcular", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          const details = Array.isArray(data.details) ? data.details.join(" ") : "";
+          throw new Error(`${data.error || "Erro no cálculo."} ${details}`.trim());
+        }
+
+        pvResultado.textContent = formatMoney(data.pv);
+        renderWarningBadges(data);
+        renderMemory(data);
+        tabMemoryBtn.disabled = false;
+        switchTab("memory");
+      } catch (error) {
+        errorBox.textContent = error.message || "Erro inesperado ao calcular.";
+        errorBox.classList.remove("hidden");
+      }
+    });
+  </script>
+</body>
+</html>
