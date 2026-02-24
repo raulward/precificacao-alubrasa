@@ -204,8 +204,62 @@
       color: var(--accent);
     }
 
-    .toggle-st {
-      accent-color: var(--accent);
+    .st-card {
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: rgba(13, 19, 29, 0.45);
+      padding: 12px 14px;
+    }
+
+    .st-card-title {
+      display: block;
+      margin-bottom: 0.6rem;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .st-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+
+    .st-option {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: rgba(13, 19, 29, 0.35);
+      color: var(--text-secondary);
+      padding: 0.48rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+
+    .st-option:hover {
+      border-color: rgba(190, 201, 218, 0.45);
+      color: var(--text-primary);
+    }
+
+    .st-option:focus-within {
+      box-shadow: 0 0 0 3px rgba(47, 184, 121, 0.18);
+    }
+
+    .st-option-active {
+      border-color: var(--border-focus);
+      background: var(--accent-soft);
+      color: var(--text-primary);
+    }
+
+    .st-radio-hidden {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      pointer-events: none;
     }
   </style>
 </head>
@@ -276,11 +330,19 @@
           </label>
 
           <div class="lg:col-span-3">
-            <label class="bg-card radius-8 inline-flex items-center gap-3 border border-theme px-4 py-3">
-              <span class="text-sm text-sub">Substituição Tributária?</span>
-              <input name="tem_st" type="checkbox" class="toggle-st h-5 w-5 cursor-pointer rounded border-theme bg-primary" />
-              <span id="st-label" class="text-sm font-semibold text-sub">Não</span>
-            </label>
+            <div class="st-card">
+              <span class="st-card-title">Substituição Tributária?</span>
+              <div class="st-options">
+                <label class="st-option st-option-active" data-st-option>
+                  <input class="st-radio-hidden" type="radio" name="tem_st" value="false" checked />
+                  <span class="text-sm font-semibold">Não</span>
+                </label>
+                <label class="st-option" data-st-option>
+                  <input class="st-radio-hidden" type="radio" name="tem_st" value="true" />
+                  <span class="text-sm font-semibold">Sim</span>
+                </label>
+              </div>
+            </div>
           </div>
 
           <div class="md:col-span-2 lg:col-span-3">
@@ -325,8 +387,8 @@
     const tabMemoryBtn = document.getElementById("tab-memory-btn");
     const tabSimple = document.getElementById("tab-simple");
     const tabMemory = document.getElementById("tab-memory");
-    const stInput = form.elements.tem_st;
-    const stLabel = document.getElementById("st-label");
+    const stRadios = Array.from(document.querySelectorAll('input[name="tem_st"]'));
+    const stCards = Array.from(document.querySelectorAll("[data-st-option]"));
     const warningBadges = document.getElementById("warning-badges");
 
     const currencyFormatter = new Intl.NumberFormat("pt-BR", {
@@ -339,9 +401,17 @@
       maximumFractionDigits: 2,
     });
 
-    stInput.addEventListener("change", () => {
-      stLabel.textContent = stInput.checked ? "Sim" : "Não";
+    function syncStCards() {
+      stCards.forEach((card) => {
+        const input = card.querySelector('input[name="tem_st"]');
+        card.classList.toggle("st-option-active", Boolean(input && input.checked));
+      });
+    }
+
+    stRadios.forEach((radio) => {
+      radio.addEventListener("change", syncStCards);
     });
+    syncStCards();
 
     function formatMoney(value) {
       return currencyFormatter.format(Number(value || 0));
@@ -464,6 +534,8 @@
       errorBox.classList.add("hidden");
       errorBox.textContent = "";
 
+      const temSt = form.elements.tem_st.value === "true";
+
       const payload = {
         custo_bruto: Number(form.elements.custo_bruto.value),
         ncm: form.elements.ncm.value,
@@ -471,7 +543,7 @@
         uf_destino: form.elements.uf_destino.value,
         margem_custo_fixo: Number(form.elements.margem_custo_fixo.value),
         margem_lucro: Number(form.elements.margem_lucro.value),
-        tem_st: form.elements.tem_st.checked,
+        tem_st: temSt,
       };
 
       try {
@@ -491,7 +563,6 @@
         renderWarningBadges(data);
         renderMemory(data);
         tabMemoryBtn.disabled = false;
-        switchTab("memory");
       } catch (error) {
         errorBox.textContent = error.message || "Erro inesperado ao calcular.";
         errorBox.classList.remove("hidden");
